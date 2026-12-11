@@ -13,8 +13,12 @@ class Config
     ) {
     }
 
-    public function isGstNumberRequired(): bool
+    public function isGstNumberRequired(?int $storeId = null): bool
     {
-        return $this->scopeConfig->isSetFlag('loki_checkout/indian_gst/required', ScopeInterface::SCOPE_STORE);
+        return $this->scopeConfig->isSetFlag(
+            'loki_checkout/indian_gst/required',
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
     }
 }

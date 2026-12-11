@@ -18,7 +18,9 @@ use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Fixture\DbIsolation;
@@ -69,6 +71,40 @@ class PlaceOrderTest extends TestCase
         );
 
         $this->assertSame('27AAPFU0939F1ZV', $order->getShippingAddress()->getData('gst_number'));
+        $this->assertNull($order->getBillingAddress()->getData('gst_number'));
+    }
+
+    #[ConfigFixture('loki_checkout/indian_gst/required', 1, 'store', 'default')]
+    public function testOrderWithoutRequiredGstNumberIsBlocked(): void
+    {
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('A GST Number is required for addresses in India');
+
+        $this->placeOrder(
+            ['country_id' => 'IN', 'gst_number' => '27AAPFU0939F1ZV'],
+            ['country_id' => 'IN', 'gst_number' => ''],
+        );
+    }
+
+    public function testOrderWithInvalidGstNumberIsBlocked(): void
+    {
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('Invalid GST Number');
+
+        $this->placeOrder(
+            ['country_id' => 'IN', 'gst_number' => '<b>27AAPFU0939F1ZV</b>'],
+            ['country_id' => 'IN', 'gst_number' => null],
+        );
+    }
+
+    #[ConfigFixture('loki_checkout/indian_gst/required', 1, 'store', 'default')]
+    public function testRequiredGstNumberIsIgnoredOutsideIndia(): void
+    {
+        $order = $this->placeOrder(
+            ['country_id' => 'US', 'gst_number' => null],
+            ['country_id' => 'US', 'gst_number' => null],
+        );
+
         $this->assertNull($order->getBillingAddress()->getData('gst_number'));
     }
 
