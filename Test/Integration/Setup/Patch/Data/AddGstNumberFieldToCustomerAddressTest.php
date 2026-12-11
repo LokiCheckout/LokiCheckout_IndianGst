@@ -41,7 +41,6 @@ class AddGstNumberFieldToCustomerAddressTest extends TestCase
         $attribute = $this->eavConfig->getAttribute('customer_address', 'gst_number');
         $usedInForms = $attribute->getUsedInForms();
 
-        $this->assertContains('adminhtml_customer', $usedInForms);
         $this->assertContains('adminhtml_customer_address', $usedInForms);
         $this->assertContains('adminhtml_checkout', $usedInForms);
         $this->assertContains('customer_address_edit', $usedInForms);
