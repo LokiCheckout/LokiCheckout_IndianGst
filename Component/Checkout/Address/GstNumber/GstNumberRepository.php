@@ -7,4 +7,12 @@ use LokiCheckout\Core\Component\Base\AddressField\AddressFieldRepository;
 
 class GstNumberRepository extends AddressFieldRepository
 {
+    public function saveValue(mixed $value): void
+    {
+        if (!is_scalar($value)) {
+            return;
+        }
+
+        parent::saveValue($value);
+    }
 }
